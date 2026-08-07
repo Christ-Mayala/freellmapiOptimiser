@@ -1,22 +1,8 @@
-const LEGACY_DRY_SUFFIX = '/api/v1/freellm';
-
 function trimTrailingSlash(value: string): string {
   return value.endsWith('/') ? value.slice(0, -1) : value;
 }
 
-function normalizeBase(rawBase: string): string {
-  const base = trimTrailingSlash((rawBase || '').trim());
-  if (!base) return '';
-
-  // Legacy integration value used in docs; strip it so routes keep working.
-  if (base.endsWith(LEGACY_DRY_SUFFIX)) {
-    return base.slice(0, -LEGACY_DRY_SUFFIX.length);
-  }
-
-  return base;
-}
-
-const BASE = normalizeBase(import.meta.env.VITE_API_URL || '');
+const BASE = trimTrailingSlash((import.meta.env.VITE_API_URL || '').trim());
 
 // === VERIFICATION ENVIRONNEMENT PRODUCTION ===
 if (typeof window !== 'undefined' && window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') {
