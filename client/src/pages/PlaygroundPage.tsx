@@ -54,6 +54,19 @@ interface ChatMessage {
 
 // CORRECTION MARKDOWN ULTRA-RENFORCÉE : gère TOUS les cas, y compris tout en une ligne !
 function preprocessMarkdown(content: string): string {
+
+// Sanitization côté client — aligné sur le backend
+// Nettoie les placeholders PII qui pourraient être échoés par le modèle
+function sanitizeResponseContent(content: string): string {
+  return content
+    .replace(/\[CONTACT\]/gi, '[UTILISATEUR]')
+    .replace(/\[NUMÉRO\]/gi, '[NUMÉRO]')
+    .replace(/\[EMAIL\]/gi, '[EMAIL]')
+    .replace(/\[COMPTE\]/gi, '[COMPTE]');
+}
+
+// CORRECTION MARKDOWN ULTRA-RENFORCÉE : gère TOUS les cas, y compris tout en une ligne !
+function preprocessMarkdown(content: string): string {
   let result = content;
   
   // 0. D'abord, normaliser TOUS les retours à la ligne et les caractères de contrôle
@@ -1000,7 +1013,7 @@ Dernier paragraphe.
 
       if (!res.ok) {
         const err = await res.json().catch(() => ({ error: { message: `HTTP ${res.status}` } }))
-        const errorMsg: ChatMessage = { role: 'assistant', content: `Erreur: ${err.error?.message ?? 'Erreur inconnue'}` }
+        const errorMsg: ChatMessage = { role: 'assistant', content: `Erreur: ${sanitizeResponseContent(err.error?.message ?? 'Erreur inconnue')}` }
         setMessages(prev => [...prev, errorMsg])
         await apiFetch(`/api/conversations/${currentConvId}/messages`, {
           method: 'POST', body: JSON.stringify({ role: 'assistant', content: errorMsg.content })
@@ -1009,8 +1022,9 @@ Dernier paragraphe.
       }
 
       const data = await res.json()
-      const content = data.choices?.[0]?.message?.content ?? JSON.stringify(data, null, 2)
-      console.log('🔍 RAW AI RESPONSE:', content)
+      const rawContent = data.choices?.[0]?.message?.content ?? JSON.stringify(data, null, 2)
+      const content = sanitizeResponseContent(rawContent)
+      console.log('🔍 RAW AI RESPONSE:', rawContent)
       console.log('🔍 PROCESSED CONTENT:', preprocessMarkdown(content))
       const via = data._routed_via ?? (routedVia ? { platform: routedVia.split('/')[0], model: routedVia.split('/').slice(1).join('/') } : undefined)
 
