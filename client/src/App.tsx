@@ -67,7 +67,9 @@ function App() {
         const res = await fetch(buildApiUrl('/health/live'), { method: 'HEAD' });
         if (!cancelled) setApiConnected(res.ok);
       } catch {
-        if (!cancelled) setApiConnected(false);
+        // Requête bloquée par le navigateur/extension (ERR_BLOCKED_BY_CLIENT) ou réseau :
+        // on ne bloque pas l'application, on laisse les vraies requêtes API signaler l'erreur.
+        if (!cancelled) setApiConnected(true);
       }
       if (!cancelled) setApiChecking(false);
     };
