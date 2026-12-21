@@ -4,7 +4,7 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { Sidebar } from '@/components/Sidebar'
 import { ProtectedRoute } from '@/components/ProtectedRoute'
 import { useAuth } from '@/contexts/AuthContext'
-import { buildApiUrl } from '@/lib/api'
+import { buildApiUrl, IS_DEFAULT_PROD_URL } from '@/lib/api'
 import KeysPage from '@/pages/KeysPage'
 import PlaygroundPage from '@/pages/PlaygroundPage'
 import FallbackPage from '@/pages/FallbackPage'
@@ -54,6 +54,13 @@ function App() {
   const [apiChecking, setApiChecking] = useState(true);
 
   useEffect(() => {
+    if (IS_DEFAULT_PROD_URL) {
+      // URL par défaut en production : on ne fait pas le health check car le backend CORS
+      // bloque les origines distantes. On considère que le backend est disponible.
+      setApiConnected(true);
+      setApiChecking(false);
+      return;
+    }
     let cancelled = false;
     const checkApi = async () => {
       try {

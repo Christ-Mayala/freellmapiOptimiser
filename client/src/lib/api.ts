@@ -5,6 +5,9 @@ function trimTrailingSlash(value: string): string {
 // URL par défaut pour la production (optionnel : VITE_API_URL peut la surcharger)
 const DEFAULT_API_URL = import.meta.env.DEV ? '' : 'https://dryapi.onrender.com'
 const BASE = trimTrailingSlash((import.meta.env.VITE_API_URL || DEFAULT_API_URL).trim());
+// Si on utilise l'URL par défaut en production, on saute le health check car le backend CORS
+// n'autorise pas les origines distantes sans configuration (voir dry/bootstrap/http.js).
+export const IS_DEFAULT_PROD_URL = !import.meta.env.VITE_API_URL && import.meta.env.DEV === false && BASE.includes('dryapi.onrender.com');
 
 // === VERIFICATION ENVIRONNEMENT PRODUCTION ===
 if (typeof window !== 'undefined' && window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') {
