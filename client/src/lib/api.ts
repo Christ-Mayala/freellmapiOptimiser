@@ -2,7 +2,9 @@ function trimTrailingSlash(value: string): string {
   return value.endsWith('/') ? value.slice(0, -1) : value;
 }
 
-const BASE = trimTrailingSlash((import.meta.env.VITE_API_URL || '').trim());
+// URL par défaut pour la production (optionnel : VITE_API_URL peut la surcharger)
+const DEFAULT_API_URL = import.meta.env.DEV ? '' : 'https://dryapi.onrender.com'
+const BASE = trimTrailingSlash((import.meta.env.VITE_API_URL || DEFAULT_API_URL).trim());
 
 // === VERIFICATION ENVIRONNEMENT PRODUCTION ===
 if (typeof window !== 'undefined' && window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') {
