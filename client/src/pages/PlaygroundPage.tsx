@@ -52,9 +52,6 @@ interface ChatMessage {
   }
 }
 
-// CORRECTION MARKDOWN ULTRA-RENFORCÉE : gère TOUS les cas, y compris tout en une ligne !
-function preprocessMarkdown(content: string): string {
-
 // Sanitization côté client — aligné sur le backend
 // Nettoie les placeholders PII qui pourraient être échoés par le modèle
 function sanitizeResponseContent(content: string): string {
