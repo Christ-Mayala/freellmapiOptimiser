@@ -72,7 +72,7 @@ export default function PresentationPage() {
 
       {/* En‑tête de la page */}
       <SectionHeader
-        title="Qui suis‑je ?"
+        title="Qui suis‑je ?"
         description="Mon parcours, mes coups de cœur tech et ce qui me motive au quotidien."
       />
 
@@ -87,7 +87,7 @@ export default function PresentationPage() {
             {/* ==== Identité ==== */}
             <section className="space-y-4">
               <header>
-                <h3 className="text-xl font-semibold">Alvine May</h3>
+                <h3 className="text-xl font-semibold">Alvine May</h3>
                 <p className="text-muted-foreground">
                   Développeur·se full‑stack indépendant·e, j’adore créer des expériences web et mobiles qui claquent.
                 </p>
@@ -99,7 +99,7 @@ export default function PresentationPage() {
                   des systèmes embarqués et tout ce qui touche à l’innovation.
                 </p>
                 <p>
-                  J’aime concevoir des applis « smart » qui boostent la productivité, automatisent les tâches
+                  J’aime concevoir des applis « smart » qui boostent la productivité, automatisent les tâches
                   rébarbatives et offrent une UX fluide comme du beurre.
                 </p>
               </article>
@@ -121,7 +121,7 @@ export default function PresentationPage() {
             <Section title="Ce que je manie au quotidien">
               <p>
                 Front‑end / back‑end, intégration d’API, design d’interfaces, bases de données, systèmes
-                intelligents et architecture d’applications. Tout ça, avec une bonne dose de bonne humeur !
+                intelligents et architecture d’applications. Tout ça, avec une bonne dose de bonne humeur !
               </p>
             </Section>
 
@@ -153,14 +153,14 @@ export default function PresentationPage() {
             <section className="bg-accent/30 dark:bg-accent/20 rounded-xl p-6">
               <h4 className="font-semibold text-lg mb-2">Ma petite mission</h4>
               <p className="italic text-foreground">
-                « Construire des outils intelligents, simples d’accès et utiles pour faire décoller la
-                transformation numérique en Afrique, notamment au Congo. »
+                « Construire des outils intelligents, simples d’accès et utiles pour faire décoller la
+                transformation numérique en Afrique, notamment au Congo. »
               </p>
             </section>
 
             {/* Footer light */}
             <p className="mt-4 text-sm text-muted-foreground text-center">
-              Développé avec ❤️ par Alvine May.
+              Développé avec ❤️ par Alvine May.
             </p>
           </CardContent>
         </Card>

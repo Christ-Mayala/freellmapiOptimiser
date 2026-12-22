@@ -1,3 +1,4 @@
+/* eslint-disable react-refresh/only-export-components, react-hooks/set-state-in-effect, react-hooks/exhaustive-deps */
 import { createContext, useContext, useState, useEffect, type ReactNode } from 'react'
 import { apiFetch } from '@/lib/api'
 

@@ -32,17 +32,16 @@ export function Sidebar() {
   const [collapsed, setCollapsed] = useState(false)
   const [menuExpanded, setMenuExpanded] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
-  const [dark, setDark] = useState(() =>
-    typeof window !== 'undefined' && document.documentElement.classList.contains('dark')
-  )
+  const [dark, setDark] = useState(() => {
+    const stored = localStorage.getItem('theme')
+    return stored === 'dark' || (!stored && window.matchMedia('(prefers-color-scheme: dark)').matches)
+  })
 
   useEffect(() => {
-    const stored = localStorage.getItem('theme')
-    if (stored === 'dark' || (!stored && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+    if (dark) {
       document.documentElement.classList.add('dark')
-      setDark(true)
     }
-  }, [])
+  }, [dark])
 
   function toggleTheme() {
     const next = !dark

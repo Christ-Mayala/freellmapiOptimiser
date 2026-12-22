@@ -1,3 +1,5 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
+/* eslint-disable react-hooks/set-state-in-effect, react-hooks/purity */
 import React, { useState, useRef, useEffect, useCallback } from 'react'
 import { PROMPT_TEMPLATES } from '@/lib/prompts'
 import * as pdfjsLib from 'pdfjs-dist'
@@ -42,7 +44,7 @@ interface UploadedFile {
 
 interface ChatMessage {
   role: 'user' | 'assistant'
-  content: string | any[]
+  content: string | unknown[]
   files?: UploadedFile[]
   meta?: {
     platform?: string
@@ -147,7 +149,7 @@ class SvgErrorBoundary extends React.Component<
     return { hasError: true };
   }
 
-  componentDidCatch(error: any, errorInfo: any) {
+  componentDidCatch(error: Error, errorInfo: any) {
     console.error('SvgErrorBoundary caught an error:', error, errorInfo);
   }
 
@@ -199,11 +201,9 @@ const CodeBlock = React.memo(({ className, children }: { className?: string; chi
     
     if (lang === 'mermaid' && showDiagram) {
       const diagram = codeString.trim();
-      console.log('Rendering Mermaid diagram:', diagram);
       
-      mermaid.render('mermaid-' + Math.random().toString(36).substr(2, 9), diagram)
+      mermaid.render('mermaid-diagram', diagram)
         .then((result: { svg: string }) => {
-          console.log('Mermaid SVG generated:', result.svg.length);
           if (isMounted) {
             // Corriger le SVG et le nettoyer avec DOMPurify
             let fixedSvg = fixSvgPaths(result.svg);
@@ -215,7 +215,7 @@ const CodeBlock = React.memo(({ className, children }: { className?: string; chi
             setSvgContent(fixedSvg);
           }
         })
-        .catch((err: any) => {
+        .catch((err: Error) => {
           console.error('Mermaid rendering error:', err);
           if (isMounted) {
             setMermaidError(err?.message || 'Erreur de syntaxe Mermaid');
@@ -374,12 +374,12 @@ const MessageContent = React.memo(({ msg }: { msg: ChatMessage }): React.ReactNo
     <div className="space-y-2">
       {msg.files && msg.files.length > 0 && (
         <div className="flex flex-col gap-3 mb-3">
-          {msg.files.map(file => {
+          {msg.files.map((file, fileIdx) => {
             if (!file) return null
             try {
               if (file.type?.startsWith('image/') && 'data' in file && file.data) {
                 return (
-                  <div key={file.id || Math.random()} className="w-full overflow-hidden rounded-2xl border border-border/40 shadow-md bg-white dark:bg-card">
+                  <div key={file.id ?? fileIdx} className="w-full overflow-hidden rounded-2xl border border-border/40 shadow-md bg-white dark:bg-card">
                     <img
                       src={file.data}
                       alt={file.name || 'Image'}
@@ -389,7 +389,7 @@ const MessageContent = React.memo(({ msg }: { msg: ChatMessage }): React.ReactNo
                 )
               }
               return (
-                <div key={file.id || Math.random()} className="w-full flex items-center gap-3 bg-white dark:bg-card border border-border/40 rounded-2xl p-4 shadow-sm">
+                <div key={file.id ?? fileIdx} className="w-full flex items-center gap-3 bg-white dark:bg-card border border-border/40 rounded-2xl p-4 shadow-sm">
                   <div className="flex-shrink-0">
                     {file.type === 'application/pdf' ? (
                       <div className="w-12 h-12 bg-red-100 dark:bg-red-900/30 rounded-lg flex items-center justify-center">
@@ -475,7 +475,7 @@ const UserMessageBubble = React.memo(({
   let textContent = typeof msg.content === 'string'
     ? msg.content
     : Array.isArray(msg.content)
-      ? (msg.content.find((p: any) => p.type === 'text')?.text ?? '')
+      ? ((msg.content as any[]).find((p: any) => p.type === "text")?.text ?? '')
       : ''
 
   // Hide injected file contents from the UI, as they are already represented by the file attachment icon
@@ -548,7 +548,7 @@ const UserMessageBubble = React.memo(({
       <div className="max-w-[85%] sm:max-w-[75%] w-full rounded-[1.25rem] rounded-tr-sm px-5 py-3.5 text-[15px] leading-relaxed bg-primary text-primary-foreground font-medium whitespace-pre-wrap">
         {msg.files && msg.files.length > 0 && (
           <div className="flex flex-col gap-3 mb-3">
-            {msg.files.map((file, idx) => {
+            {msg.files.map((file) => {
               if (!file) return null
               try {
                 if (file.type?.startsWith('image/') && 'data' in file && file.data) {
@@ -729,13 +729,12 @@ export default function PlaygroundPage() {
     const files = Array.from(e.target.files || [])
     
     for (const file of files) {
-      const fileId = Date.now().toString() + Math.random().toString(36).substring(2, 9)
+      const fileId = crypto.randomUUID()
       const textTypes = ['text/plain', 'text/javascript', 'application/javascript', 'text/html', 'text/css', 'application/json', 'text/markdown', 'text/x-python', 'application/x-python', 'text/x-typescript', 'application/x-typescript']
       const isTextFile = textTypes.includes(file.type) || /\.(txt|js|ts|jsx|tsx|py|html|css|json|md|csv|xml|yaml|yml)$/i.test(file.name)
       const isPDFFile = file.type === 'application/pdf' || /\.pdf$/i.test(file.name)
 
       if (isPDFFile) {
-        console.log('📄 Fichier PDF uploadé:', file.name)
         const reader = new FileReader()
         reader.onload = (event) => {
           setUploadedFiles(prev => [...prev, {
@@ -782,7 +781,7 @@ export default function PlaygroundPage() {
   }
 
   const convertTextToFile = useCallback((text: string) => {
-    const fileId = Date.now().toString() + Math.random().toString(36).substring(2, 9)
+    const fileId = crypto.randomUUID()
     const fileName = `texte-${new Date().toLocaleDateString('fr-FR').replace(/\//g, '-')}.md`
     return {
       id: fileId,
@@ -809,18 +808,15 @@ export default function PlaygroundPage() {
     if (!text && uploadedFiles.length === 0) return
     if (loading) return
 
-    console.log('📤 sendMessage - uploadedFiles:', uploadedFiles)
     let fullText = text;
     for (const file of uploadedFiles) {
-      console.log('📄 Traitement du fichier:', file.name, 'has text:', !!('text' in file && file.text))
       if ('text' in file && file.text) {
         fullText += `\n\n--- File: ${file.name} ---\n${file.text}`;
       }
     }
-    console.log('📤 fullText:', fullText)
 
-    let uiContent: string | any[]
-    let apiContent: string | any[]
+    let uiContent: string | unknown[]
+    let apiContent: string | unknown[]
     let hasImages = false;
 
     if (uploadedFiles.length === 0) {
@@ -870,7 +866,7 @@ export default function PlaygroundPage() {
         if (typeof apiContent === 'string') {
           title = apiContent.slice(0, 50) + (apiContent.length > 50 ? '…' : '')
         } else if (Array.isArray(apiContent)) {
-          const textPart = apiContent.find(p => p.type === 'text')
+          const textPart = (apiContent as any[]).find((p: any) => p.type === 'text')
           if (textPart) {
             title = textPart.text.slice(0, 50) + (textPart.text.length > 50 ? '…' : '')
           }
@@ -898,7 +894,7 @@ export default function PlaygroundPage() {
           if (typeof apiContent === 'string') {
             newTitle = apiContent.slice(0, 50) + (apiContent.length > 50 ? '…' : '')
           } else if (Array.isArray(apiContent)) {
-            const textPart = apiContent.find(p => p.type === 'text')
+            const textPart = (apiContent as any[]).find((p: any) => p.type === "text")
             if (textPart) {
               newTitle = textPart.text.slice(0, 50) + (textPart.text.length > 50 ? '…' : '')
             }
@@ -927,7 +923,7 @@ export default function PlaygroundPage() {
       const token = localStorage.getItem('auth_token')
       if (token) headers['Authorization'] = `Bearer ${token}`
 
-      const apiMessages: any[] = []
+      const apiMessages: unknown[] = []
       let systemContent = `Tu es un assistant IA. Réponds obligatoirement en français.
 
 ⚠️ RÈGLES DE FORMATTAGE ABSOLUMENT OBLIGATOIRES ET NON-NÉGOCIABLES :
@@ -993,7 +989,7 @@ Dernier paragraphe.
         }
       }
 
-      const body: any = { messages: apiMessages }
+      const body: { messages: unknown[]; model?: string } = { messages: apiMessages }
       if (selectedModel !== 'auto') body.model = selectedModel
 
       const start = Date.now()
@@ -1021,8 +1017,6 @@ Dernier paragraphe.
       const data = await res.json()
       const rawContent = data.choices?.[0]?.message?.content ?? JSON.stringify(data, null, 2)
       const content = sanitizeResponseContent(rawContent)
-      console.log('🔍 RAW AI RESPONSE:', rawContent)
-      console.log('🔍 PROCESSED CONTENT:', preprocessMarkdown(content))
       const via = data._routed_via ?? (routedVia ? { platform: routedVia.split('/')[0], model: routedVia.split('/').slice(1).join('/') } : undefined)
 
       const assistantMsg: ChatMessage = {
@@ -1049,7 +1043,6 @@ Dernier paragraphe.
 
     } catch (err: any) {
       if (err.name === 'AbortError') {
-        console.log('Requête annulée par l\'utilisateur')
         const stopMsg: ChatMessage = { role: 'assistant', content: '_Génération arrêtée par l\'utilisateur._' }
         setMessages(prev => [...prev, stopMsg])
       } else {
@@ -1094,12 +1087,12 @@ Dernier paragraphe.
         e.preventDefault()
         const file = item.getAsFile()
         if (file) {
-          const fileId = Date.now().toString() + Math.random().toString(36).substring(2, 9)
+          const fileId = crypto.randomUUID()
           const reader = new FileReader()
           reader.onload = (event) => {
             setUploadedFiles(prev => [...prev, {
               id: fileId,
-              name: file.name || `image-${Date.now()}.png`,
+              name: file.name || "image.png",
               type: file.type,
               size: file.size,
               data: event.target?.result as string

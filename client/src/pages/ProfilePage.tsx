@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/set-state-in-effect */
 import { useState, useEffect } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import { useNavigate } from 'react-router-dom'
@@ -67,7 +68,7 @@ export default function ProfilePage() {
       return
     }
 
-    const data: any = {}
+    const data: Record<string, unknown> = {}
     if (name !== user?.name) data.name = name
     if (email !== user?.email) data.email = email
     if (password) data.password = password

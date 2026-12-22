@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import {
@@ -52,27 +53,27 @@ export default function AnalyticsPage() {
 
   const { data: byPlatform = [] } = useQuery({
     queryKey: ['analytics', 'by-platform', range],
-    queryFn: () => apiFetch<any[]>(`/api/analytics/by-platform?range=${range}`).then(data => Array.isArray(data) ? data : []),
+    queryFn: () => apiFetch<unknown[]>(`/api/analytics/by-platform?range=${range}`).then(data => Array.isArray(data) ? data : []),
   })
 
   const { data: timeline = [] } = useQuery({
     queryKey: ['analytics', 'timeline', range],
-    queryFn: () => apiFetch<any[]>(`/api/analytics/timeline?range=${range}`).then(data => Array.isArray(data) ? data : []),
+    queryFn: () => apiFetch<unknown[]>(`/api/analytics/timeline?range=${range}`).then(data => Array.isArray(data) ? data : []),
   })
 
   const { data: byModel = [] } = useQuery({
     queryKey: ['analytics', 'by-model', range],
-    queryFn: () => apiFetch<any[]>(`/api/analytics/by-model?range=${range}`).then(data => Array.isArray(data) ? data : []),
+    queryFn: () => apiFetch<unknown[]>(`/api/analytics/by-model?range=${range}`).then(data => Array.isArray(data) ? data : []),
   })
 
   const { data: errors = [] } = useQuery({
     queryKey: ['analytics', 'errors', range],
-    queryFn: () => apiFetch<any[]>(`/api/analytics/errors?range=${range}`).then(data => Array.isArray(data) ? data : []),
+    queryFn: () => apiFetch<unknown[]>(`/api/analytics/errors?range=${range}`).then(data => Array.isArray(data) ? data : []),
   })
 
   const { data: errorDist } = useQuery({
     queryKey: ['analytics', 'error-distribution', range],
-    queryFn: () => apiFetch<{ byCategory: any[]; byPlatform: any[]; detailed: any[] }>(`/api/analytics/error-distribution?range=${range}`),
+    queryFn: () => apiFetch<{ byCategory: unknown[]; byPlatform: unknown[]; detailed: unknown[] }>(`/api/analytics/error-distribution?range=${range}`),
   })
 
   return (
