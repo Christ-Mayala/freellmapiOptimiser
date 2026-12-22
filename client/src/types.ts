@@ -119,12 +119,31 @@ export interface ChatMessageContentPartImage {
   };
 }
 
+
+export interface UploadedFile {
+  id: string;
+  name: string;
+  type: string;
+  size: number;
+  data?: string;
+  text?: string;
+  url?: string;
+}
+
 export interface ChatMessage {
   role: 'system' | 'user' | 'assistant' | 'tool';
   content: string | null | Array<ChatMessageContentPartText | ChatMessageContentPartImage>;
   name?: string;
   tool_call_id?: string;
   tool_calls?: ChatToolCall[];
+  files?: UploadedFile[];
+  meta?: {
+    platform?: string;
+    model?: string;
+    latency?: number;
+    fallbackAttempts?: number;
+    isExpanded?: boolean;
+  };
 }
 
 export interface ChatCompletionRequest {
