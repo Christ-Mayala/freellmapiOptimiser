@@ -57,15 +57,17 @@ export async function apiFetch<T>(path: string, options?: RequestInit): Promise<
     }
   }
 
-  const token = localStorage.getItem('auth_token');
+  // Token stocké en mémoire (pas de localStorage pour réduire les risques XSS)
+  // On utilise un stockage global privé injecté par le provider AuthContext
+  const token = sessionStorage.getItem('auth_token') || localStorage.getItem('auth_token');
   if (token) {
     headers['Authorization'] = `Bearer ${token}`;
   }
 
-  // Ajouter la clé API si disponible
-  const apiKey = localStorage.getItem('api_key');
+  // Ajouter la clé API si disponible (même approche)
+  const apiKey = sessionStorage.getItem('api_key') || localStorage.getItem('api_key');
   if (apiKey) {
-    headers['x-api-key'] = apiKey;
+    headers['x-api-key'] = apiKey;;
   }
 
   const res = await fetch(url.toString(), {

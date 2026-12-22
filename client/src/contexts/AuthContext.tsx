@@ -45,7 +45,7 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined)
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null)
-  const [token, setToken] = useState<string | null>(() => localStorage.getItem('auth_token'))
+  const [token, setToken] = useState<string | null>(() => sessionStorage.getItem('auth_token') || localStorage.getItem('auth_token'))
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
@@ -74,7 +74,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       body: JSON.stringify({ email, password }),
     })
     setToken(data.token)
-    localStorage.setItem('auth_token', data.token)
+    sessionStorage.setItem('auth_token', data.token)
     setUser(data.user)
   }
 
@@ -84,14 +84,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       body: JSON.stringify({ name, email, password }),
     })
     setToken(data.token)
-    localStorage.setItem('auth_token', data.token)
+    sessionStorage.setItem('auth_token', data.token)
     setUser(data.user)
   }
 
   const logout = () => {
     setUser(null)
     setToken(null)
-    localStorage.removeItem('auth_token')
+    sessionStorage.removeItem('auth_token')
   }
 
   const updateUser = (newUser: User) => {
