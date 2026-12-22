@@ -16,7 +16,7 @@ export default class ErrorBoundary extends React.Component<Props, State> {
     this.state = { hasError: false };
   }
 
-  static getDerivedStateFromError(_: Error): State {
+  static getDerivedStateFromError(_: Error): State /* eslint-disable-line @typescript-eslint/no-unused-vars */ {
     // Update state so the next render shows the fallback UI.
     return { hasError: true };
   }

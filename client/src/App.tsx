@@ -57,7 +57,9 @@ function App() {
     if (IS_DEFAULT_PROD_URL) {
       // URL par défaut en production : on ne fait pas le health check car le backend CORS
       // bloque les origines distantes. On considère que le backend est disponible.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setApiConnected(true);
+       
       setApiChecking(false);
       return;
     }
@@ -65,13 +67,13 @@ function App() {
     const checkApi = async () => {
       try {
         const res = await fetch(buildApiUrl('/health/live'), { method: 'HEAD' });
-        if (!cancelled) setApiConnected(res.ok);
+        if (!cancelled) setApiConnected(res.ok);  
       } catch {
         // Requête bloquée par le navigateur/extension (ERR_BLOCKED_BY_CLIENT) ou réseau :
         // on ne bloque pas l'application, on laisse les vraies requêtes API signaler l'erreur.
-        if (!cancelled) setApiConnected(true);
+        if (!cancelled) setApiConnected(true);  
       }
-      if (!cancelled) setApiChecking(false);
+      if (!cancelled) setApiChecking(false);  
     };
     const timer = setTimeout(checkApi, 1500);
     return () => { cancelled = true; clearTimeout(timer); };

@@ -48,13 +48,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [token, setToken] = useState<string | null>(() => sessionStorage.getItem('auth_token') || localStorage.getItem('auth_token'))
   const [loading, setLoading] = useState(true)
 
-  useEffect(() => {
-    if (token) {
-      checkAuth()
-    } else {
-      setLoading(false)
-    }
-  }, [token])
+  const logout = () => {
+    setUser(null)
+    setToken(null)
+    sessionStorage.removeItem('auth_token')
+  }
 
   const checkAuth = async () => {
     try {
@@ -67,6 +65,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setLoading(false)
     }
   }
+
+  useEffect(() => {
+    if (token) {
+      checkAuth()
+    } else {
+      setLoading(false)
+    }
+  }, [token])
 
   const login = async (email: string, password: string) => {
     const data = await apiFetch<LoginResponse>('/api/user/login', {
@@ -86,12 +92,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setToken(data.token)
     sessionStorage.setItem('auth_token', data.token)
     setUser(data.user)
-  }
-
-  const logout = () => {
-    setUser(null)
-    setToken(null)
-    sessionStorage.removeItem('auth_token')
   }
 
   const updateUser = (newUser: User) => {
