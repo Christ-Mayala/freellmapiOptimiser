@@ -100,9 +100,9 @@ const CodeBlock = React.memo(({ className, children }: CodeBlockProps): React.Re
 
   if (lang === 'mermaid') {
     return (
-      <div className="relative group my-3 rounded-lg overflow-hidden border border-border/40 shadow-sm">
-        <div className="flex items-center justify-between px-4 py-1.5 bg-[#161b22] border-b border-border/20 text-xs text-muted-foreground font-mono">
-          <span className="uppercase tracking-wider font-semibold text-[10px] text-primary">mermaid</span>
+      <div className="code-block relative group my-3 rounded-xl overflow-hidden border border-border/60 shadow-sm bg-card">
+        <div className="flex items-center justify-between px-4 py-2 bg-[#161b22] border-b border-white/10 text-xs text-[#8b949e] font-mono">
+          <span className="uppercase tracking-wider font-semibold text-[10px] text-[#79c0ff]">mermaid</span>
           <div className="flex items-center gap-2">
             <button
               onClick={() => setShowDiagram(!showDiagram)}
@@ -136,7 +136,7 @@ const CodeBlock = React.memo(({ className, children }: CodeBlockProps): React.Re
             />
           ) : null
         ) : (
-          <pre className="overflow-x-auto p-4 bg-[#0d1117] text-sm leading-relaxed font-mono">
+          <pre className="overflow-x-auto p-4 bg-transparent text-[13px] leading-relaxed font-mono text-[#e6edf3]">
             <code className="hljs">{codeString}</code>
           </pre>
         )}
@@ -145,18 +145,18 @@ const CodeBlock = React.memo(({ className, children }: CodeBlockProps): React.Re
   }
 
   return (
-    <div className="relative group my-3 rounded-lg overflow-hidden border border-border/40 shadow-sm">
-      <div className="flex items-center justify-between px-4 py-1.5 bg-[#161b22] border-b border-border/20 text-xs text-muted-foreground font-mono">
-        <span className="uppercase tracking-wider font-semibold text-[10px] text-primary">{lang || 'code'}</span>
+    <div className="code-block relative group my-3 rounded-xl overflow-hidden border border-border/60 shadow-sm bg-[#0d1117]">
+      <div className="flex items-center justify-between px-4 py-2 bg-[#161b22] border-b border-white/10 text-xs text-[#8b949e] font-mono">
+        <span className="uppercase tracking-wider font-semibold text-[10px] text-[#79c0ff]">{lang || 'code'}</span>
         <button
           onClick={handleCopy}
-          className="flex items-center gap-1 hover:text-foreground transition-colors cursor-pointer"
+          className="flex items-center gap-1.5 text-[11px] hover:text-[#e6edf3] transition-colors cursor-pointer"
         >
           {copied ? <Check className="size-3.5 text-emerald-500" /> : <Copy className="size-3.5" />}
           <span>{copied ? 'Copié' : 'Copier'}</span>
         </button>
       </div>
-      <pre className="overflow-x-auto p-4 bg-[#0d1117] text-sm leading-relaxed font-mono">
+      <pre className="overflow-x-auto p-4 bg-transparent text-[13px] leading-relaxed font-mono text-[#e6edf3]">
         <code className="hljs" ref={codeRef} />
       </pre>
     </div>

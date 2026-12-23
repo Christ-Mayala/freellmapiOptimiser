@@ -2,15 +2,87 @@
 import { useState, useEffect } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import { useNavigate } from 'react-router-dom'
+import type { ReactNode } from 'react'
 import { apiFetch } from '@/lib/api'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { SectionHeader } from '@/components/page-header'
 import { Separator } from '@/components/ui/separator'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Switch } from '@/components/ui/switch'
 import { useAuth } from '@/contexts/AuthContext'
 import type { User } from '@/contexts/AuthContext'
+import {
+  User as UserIcon,
+  Mail,
+  Lock,
+  Moon,
+  ShieldCheck,
+  LogOut,
+  FileText,
+  Check,
+  Pencil,
+  AlertCircle,
+  ArrowRight,
+} from 'lucide-react'
+
+function initialsOf(name: string, email: string): string {
+  const source = (name || email || '?').trim()
+  const parts = source.split(/[\s.@_-]+/).filter(Boolean)
+  const letters = parts.slice(0, 2).map(p => p[0]?.toUpperCase() ?? '').join('')
+  return letters || source[0].toUpperCase()
+}
+
+function SectionCard({
+  icon,
+  title,
+  description,
+  children,
+}: {
+  icon: ReactNode
+  title: string
+  description?: string
+  children: ReactNode
+}) {
+  return (
+    <section className="rounded-2xl border border-border/60 bg-card shadow-sm overflow-hidden">
+      <div className="flex items-start gap-3 px-5 pt-5 pb-4">
+        <div className="shrink-0 size-9 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
+          {icon}
+        </div>
+        <div className="min-w-0">
+          <h2 className="text-base font-semibold tracking-tight">{title}</h2>
+          {description && (
+            <p className="text-sm text-muted-foreground mt-0.5 leading-relaxed">{description}</p>
+          )}
+        </div>
+      </div>
+      <div className="px-5 pb-5">{children}</div>
+    </section>
+  )
+}
+
+function PreferenceRow({
+  title,
+  description,
+  checked,
+  onChange,
+}: {
+  title: string
+  description: string
+  checked: boolean
+  onChange: (next: boolean) => void
+}) {
+  return (
+    <div className="flex items-center gap-3 rounded-xl border border-border/50 bg-muted/20 px-4 py-3">
+      <div className="flex-1 min-w-0">
+        <p className="font-medium text-sm leading-tight">{title}</p>
+        <p className="text-xs text-muted-foreground mt-0.5">{description}</p>
+      </div>
+      <Switch checked={checked} onCheckedChange={onChange} />
+    </div>
+  )
+}
 
 export default function ProfilePage() {
   const { user, logout, updateUser } = useAuth()
@@ -20,9 +92,14 @@ export default function ProfilePage() {
   const [email, setEmail] = useState(user?.email || '')
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
+  const [formError, setFormError] = useState('')
+  const [saved, setSaved] = useState(false)
 
   // Preferences state
-  const [darkMode, setDarkMode] = useState(() => localStorage.getItem('theme') === 'dark')
+  const [darkMode, setDarkMode] = useState(() => {
+    const stored = localStorage.getItem('theme')
+    return stored === 'dark' || (!stored && window.matchMedia('(prefers-color-scheme: dark)').matches)
+  })
   const [tokenSaver, setTokenSaver] = useState(() => localStorage.getItem('tokenSaver') === 'true')
 
   useEffect(() => {
@@ -50,6 +127,12 @@ export default function ProfilePage() {
       setIsEditing(false)
       setPassword('')
       setConfirmPassword('')
+      setFormError('')
+      setSaved(true)
+      setTimeout(() => setSaved(false), 2000)
+    },
+    onError: (err) => {
+      setFormError((err as Error).message || 'La sauvegarde a échoué.')
     },
   })
 
@@ -62,9 +145,10 @@ export default function ProfilePage() {
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
-    
+    setFormError('')
+
     if (password && password !== confirmPassword) {
-      alert('Les mots de passe ne correspondent pas')
+      setFormError('Les mots de passe ne correspondent pas.')
       return
     }
 
@@ -76,6 +160,15 @@ export default function ProfilePage() {
     updateProfileMutation.mutate(data)
   }
 
+  function cancelEdit() {
+    setIsEditing(false)
+    setName(user?.name || '')
+    setEmail(user?.email || '')
+    setPassword('')
+    setConfirmPassword('')
+    setFormError('')
+  }
+
   return (
     <div>
       <SectionHeader
@@ -83,181 +176,188 @@ export default function ProfilePage() {
         description="Gérez vos informations personnelles et votre compte."
       />
 
-      <div className="space-y-6 max-w-2xl mx-auto">
-        {/* Bouton Présentation */}
-        <Card className="glass-panel">
-          <CardHeader>
-            <CardTitle className="text-lg">Présentation</CardTitle>
-            <CardDescription>
-              Découvrez mon parcours et mes compétences.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Button variant="secondary" className="w-full" onClick={() => navigate('/profile/presentation')}>
-              Voir ma présentation
-            </Button>
-          </CardContent>
-        </Card>
+      <div className="space-y-5">
+        {/* Carte profil */}
+        <div className="rounded-2xl border border-border/60 bg-card shadow-sm overflow-hidden">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-4 p-5">
+            <div className="shrink-0 size-16 rounded-2xl bg-primary text-primary-foreground flex items-center justify-center text-xl font-semibold tracking-tight">
+              {initialsOf(user?.name || '', user?.email || '')}
+            </div>
+            <div className="flex-1 min-w-0">
+              <h2 className="text-lg font-semibold tracking-tight truncate">
+                {user?.name || 'Utilisateur'}
+              </h2>
+              <p className="text-sm text-muted-foreground flex items-center gap-1.5 mt-1 min-w-0">
+                <Mail className="size-3.5 shrink-0" />
+                <span className="truncate">{user?.email || '—'}</span>
+              </p>
+            </div>
+            {!isEditing && (
+              <Button variant="outline" className="sm:shrink-0 gap-2" onClick={() => setIsEditing(true)}>
+                <Pencil className="size-3.5" />
+                Modifier le profil
+              </Button>
+            )}
+          </div>
+        </div>
 
         {/* Informations personnelles */}
-        <Card className="glass-panel">
-          <CardHeader>
-            <CardTitle className="text-lg">Informations personnelles</CardTitle>
-            <CardDescription>
-              Mettez à jour vos informations de profil.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <form onSubmit={handleSubmit} className="space-y-5">
-              <div className="space-y-1.5">
-                <Label htmlFor="name">Nom complet</Label>
-                <Input
-                  id="name"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  disabled={!isEditing}
-                  placeholder="Votre nom complet"
-                />
-              </div>
+        <SectionCard
+          icon={<UserIcon className="size-4" />}
+          title="Informations personnelles"
+          description="Mettez à jour vos informations de profil."
+        >
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div className="space-y-1.5">
+              <Label htmlFor="name">Nom complet</Label>
+              <Input
+                id="name"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                disabled={!isEditing}
+                placeholder="Votre nom complet"
+                className="h-10 rounded-xl bg-background"
+              />
+            </div>
 
-              <div className="space-y-1.5">
-                <Label htmlFor="email">Email</Label>
-                <Input
-                  id="email"
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  disabled={!isEditing}
-                  placeholder="votre@email.com"
-                />
-              </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="email">Email</Label>
+              <Input
+                id="email"
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                disabled={!isEditing}
+                placeholder="votre@email.com"
+                className="h-10 rounded-xl bg-background"
+              />
+            </div>
 
-              {isEditing && (
-                <>
-                  <Separator className="my-4" />
-                  
+            {isEditing && (
+              <>
+                <Separator className="my-1" />
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="space-y-1.5">
-                    <Label htmlFor="password">Nouveau mot de passe (optionnel)</Label>
+                    <Label htmlFor="password" className="flex items-center gap-1.5">
+                      <Lock className="size-3.5 text-muted-foreground" />
+                      Nouveau mot de passe
+                    </Label>
                     <Input
                       id="password"
                       type="password"
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
-                      placeholder="Laissez vide pour ne pas changer"
+                      placeholder="Optionnel"
                       minLength={6}
+                      className="h-10 rounded-xl bg-background"
                     />
                   </div>
 
                   <div className="space-y-1.5">
-                    <Label htmlFor="confirmPassword">Confirmer le nouveau mot de passe</Label>
+                    <Label htmlFor="confirmPassword">Confirmer le mot de passe</Label>
                     <Input
                       id="confirmPassword"
                       type="password"
                       value={confirmPassword}
                       onChange={(e) => setConfirmPassword(e.target.value)}
-                      placeholder="Confirmez votre nouveau mot de passe"
+                      placeholder="Retapez le mot de passe"
                       minLength={6}
+                      className="h-10 rounded-xl bg-background"
                     />
                   </div>
-                </>
-              )}
+                </div>
+              </>
+            )}
 
-              <div className="flex justify-end gap-2">
-                {isEditing ? (
-                  <>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      onClick={() => {
-                        setIsEditing(false)
-                        setName(user?.name || '')
-                        setEmail(user?.email || '')
-                        setPassword('')
-                        setConfirmPassword('')
-                      }}
-                    >
-                      Annuler
-                    </Button>
-                    <Button type="submit" disabled={updateProfileMutation.isPending}>
-                      {updateProfileMutation.isPending ? 'Sauvegarde…' : 'Sauvegarder'}
-                    </Button>
-                  </>
-                ) : (
-                  <Button type="button" onClick={() => setIsEditing(true)}>
-                    Modifier le profil
-                  </Button>
-                )}
+            {formError && (
+              <div className="flex items-start gap-2 rounded-xl border border-destructive/30 bg-destructive/10 text-destructive px-3 py-2.5 text-sm">
+                <AlertCircle className="size-4 shrink-0 mt-0.5" />
+                <span>{formError}</span>
               </div>
-            </form>
-          </CardContent>
-        </Card>
+            )}
+
+            {saved && (
+              <div className="flex items-center gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 px-3 py-2.5 text-sm">
+                <Check className="size-4 shrink-0" />
+                <span>Profil enregistré.</span>
+              </div>
+            )}
+
+            {isEditing && (
+              <div className="flex justify-end gap-2 pt-1">
+                <Button type="button" variant="outline" onClick={cancelEdit}>
+                  Annuler
+                </Button>
+                <Button type="submit" disabled={updateProfileMutation.isPending}>
+                  {updateProfileMutation.isPending ? 'Sauvegarde…' : 'Sauvegarder'}
+                </Button>
+              </div>
+            )}
+          </form>
+        </SectionCard>
 
         {/* Préférences */}
-        <Card className="glass-panel">
-          <CardHeader>
-            <CardTitle className="text-lg">Préférences</CardTitle>
-            <CardDescription>
-              Personnalisez votre expérience.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="font-medium text-sm">Mode sombre</p>
-                  <p className="text-xs text-muted-foreground">Activer le thème sombre</p>
-                </div>
-                <button
-                  className={"relative inline-flex h-6 w-11 items-center rounded-full transition-colors " + (darkMode ? "bg-primary" : "bg-muted")}
-                  onClick={() => setDarkMode(!darkMode)}
-                  type="button"
-                >
-                  <span className={"inline-block h-5 w-5 rounded-full bg-background shadow-sm transition-transform " + (darkMode ? "translate-x-[22px]" : "translate-x-0.5")}></span>
-                </button>
-              </div>
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="font-medium text-sm">Économie de tokens</p>
-                  <p className="text-xs text-muted-foreground">Compresser le contexte automatiquement</p>
-                </div>
-                <button
-                  className={"relative inline-flex h-6 w-11 items-center rounded-full transition-colors " + (tokenSaver ? "bg-primary" : "bg-muted")}
-                  onClick={() => setTokenSaver(!tokenSaver)}
-                  type="button"
-                >
-                  <span className={"inline-block h-5 w-5 rounded-full bg-background shadow-sm transition-transform " + (tokenSaver ? "translate-x-[22px]" : "translate-x-0.5")}></span>
-                </button>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+        <SectionCard
+          icon={<Moon className="size-4" />}
+          title="Préférences"
+          description="Personnalisez votre expérience."
+        >
+          <div className="space-y-3">
+            <PreferenceRow
+              title="Mode sombre"
+              description="Utiliser le thème sombre."
+              checked={darkMode}
+              onChange={setDarkMode}
+            />
+            <PreferenceRow
+              title="Économie de tokens"
+              description="N'envoyer que les 8 derniers messages au modèle."
+              checked={tokenSaver}
+              onChange={setTokenSaver}
+            />
+          </div>
+        </SectionCard>
+
+        {/* Présentation */}
+        <SectionCard
+          icon={<FileText className="size-4" />}
+          title="Présentation"
+          description="Découvrez mon parcours et mes compétences."
+        >
+          <button
+            type="button"
+            onClick={() => navigate('/profile/presentation')}
+            className="group w-full flex items-center justify-between gap-3 rounded-xl border border-border/50 bg-muted/20 hover:bg-accent/60 px-4 py-3 text-left transition-colors"
+          >
+            <span className="text-sm font-medium">Voir ma présentation</span>
+            <ArrowRight className="size-4 text-muted-foreground group-hover:text-foreground group-hover:translate-x-0.5 transition-all" />
+          </button>
+        </SectionCard>
 
         {/* Sécurité */}
-        <Card className="glass-panel">
-          <CardHeader>
-            <CardTitle className="text-lg">Sécurité</CardTitle>
-            <CardDescription>
-              Gérez la sécurité de votre compte.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="flex justify-between items-center p-4 bg-muted/30 rounded-lg border border-border/50">
-              <div>
-                <p className="font-medium">Déconnexion</p>
-                <p className="text-sm text-muted-foreground">
-                  Se déconnecter de votre compte.
-                </p>
-              </div>
-              <Button
-                variant="destructive"
-                onClick={() => logoutMutation.mutate()}
-                disabled={logoutMutation.isPending}
-              >
-                {logoutMutation.isPending ? 'Déconnexion…' : 'Se déconnecter'}
-              </Button>
+        <SectionCard
+          icon={<ShieldCheck className="size-4" />}
+          title="Sécurité"
+          description="Gérez la sécurité de votre compte."
+        >
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-destructive/25 bg-destructive/5 px-4 py-3">
+            <div className="min-w-0">
+              <p className="font-medium text-sm">Déconnexion</p>
+              <p className="text-xs text-muted-foreground mt-0.5">
+                Se déconnecter de votre compte sur cet appareil.
+              </p>
             </div>
-          </CardContent>
-        </Card>
+            <Button
+              variant="destructive"
+              className="gap-2 sm:shrink-0"
+              onClick={() => logoutMutation.mutate()}
+              disabled={logoutMutation.isPending}
+            >
+              <LogOut className="size-3.5" />
+              {logoutMutation.isPending ? 'Déconnexion…' : 'Se déconnecter'}
+            </Button>
+          </div>
+        </SectionCard>
       </div>
     </div>
   )

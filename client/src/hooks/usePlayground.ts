@@ -93,7 +93,7 @@ useEffect(() => {
 
 useEffect(() => {
   messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
-}, [messages])
+}, [messages, loading])
 
 const availableModels = fallbackEntries.filter(e => e.keyCount > 0 && e.enabled)
 
@@ -299,6 +299,8 @@ const sendMessage = async (overrideText?: string, overrideHistory?: ChatMessage[
     const apiMessages: unknown[] = []
     let systemContent = `Tu es un assistant IA. Réponds obligatoirement en français.
 
+Consigne principale : donne uniquement la réponse finale, claire, simple et compréhensible. N'affiche jamais ton raisonnement, tes hésitations ou tes notes internes.
+
 ⚠️ RÈGLES DE FORMATTAGE ABSOLUMENT OBLIGATOIRES ET NON-NÉGOCIABLES :
 
 1. **JAMAIS, AU GRAND JAMAIS** répondre en une seule ligne !
@@ -353,7 +355,14 @@ Dernier paragraphe.
       content: systemContent
     })
 
-    for (let i = 0; i < currentMessages.length; i++) {
+    // Économie de tokens : n'envoyer que les derniers messages au modèle
+    const tokenSaver = localStorage.getItem('tokenSaver') === 'true'
+    const HISTORY_LIMIT = 8
+    const startIndex = tokenSaver && currentMessages.length > HISTORY_LIMIT
+      ? currentMessages.length - HISTORY_LIMIT
+      : 0
+
+    for (let i = startIndex; i < currentMessages.length; i++) {
       const m = currentMessages[i]
       if (i === currentMessages.length - 1 && m.role === 'user') {
         apiMessages.push({ role: m.role, content: apiContent })
@@ -362,7 +371,7 @@ Dernier paragraphe.
       }
     }
 
-    const body: { messages: unknown[]; model?: string } = { messages: apiMessages }
+    const body: { messages: unknown[]; model?: string; max_tokens?: number } = { messages: apiMessages, max_tokens: 4096 }
     if (selectedModel !== 'auto') body.model = selectedModel
 
     const start = Date.now()

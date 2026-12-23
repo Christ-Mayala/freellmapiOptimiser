@@ -1,7 +1,13 @@
 // Sanitization côté client — aligné sur le backend
 // Nettoie les placeholders PII qui pourraient être échoés par le modèle
 export function sanitizeResponseContent(content: string): string {
-  return content
+  // Retire un éventuel bloc de raisonnement interne ([think]...[/think])
+  // que certains modèles ajoutent au début de la réponse.
+  let cleaned = content
+    .replace(/<think>[\s\S]*?<\/think>/gi, '')
+    .trim();
+  if (cleaned.length === 0) cleaned = '';
+  return cleaned
     .replace(/\[CONTACT\]/gi, '[UTILISATEUR]')
     .replace(/\[NUMÉRO\]/gi, '[NUMÉRO]')
     .replace(/\[EMAIL\]/gi, '[EMAIL]')

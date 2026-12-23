@@ -208,7 +208,7 @@
 }
 
 .markdown-content h1 { font-size: 1.25rem; }
-.markdown-content h2 { font-size: 1.125rem; border-b: 1px solid var(--border); padding-bottom: 0.25rem; }
+.markdown-content h2 { font-size: 1.125rem; border-bottom: 1px solid var(--border); padding-bottom: 0.25rem; }
 .markdown-content h3 { font-size: 1rem; }
 
 .markdown-content ul {
@@ -254,6 +254,13 @@
     color: #e6edf3;
     font-size: 0.875rem;
     border: none;
+}
+
+.markdown-content .code-block pre {
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    background-color: transparent;
 }
 
 .markdown-content blockquote {

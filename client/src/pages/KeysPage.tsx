@@ -87,7 +87,7 @@ function UnifiedKeySection() {
   }
 
   return (
-    <section className="rounded-lg border bg-card p-5">
+    <section className="rounded-2xl border border-border/60 bg-card p-5 shadow-sm">
       <div className="flex items-start justify-between gap-4 mb-3">
         <div>
           <h2 className="text-sm font-medium">Your unified API key</h2>
@@ -220,7 +220,7 @@ export default function KeysPage() {
 
         <section>
           <h2 className="text-sm font-medium mb-3">Add a provider key</h2>
-          <form onSubmit={handleSubmit} className="flex flex-wrap items-end gap-3 rounded-lg border p-4 bg-card">
+          <form onSubmit={handleSubmit} className="flex flex-wrap items-end gap-3 rounded-2xl border border-border/60 p-4 bg-card shadow-sm">
             <div className="space-y-1.5">
               <Label className="text-xs">Platform</Label>
               <Select value={platform} onValueChange={(v) => setPlatform(v as Platform)}>
@@ -279,7 +279,7 @@ export default function KeysPage() {
           {isLoading ? (
             <p className="text-sm text-muted-foreground">Loading…</p>
           ) : keys.length === 0 ? (
-            <div className="rounded-lg border border-dashed p-8 text-center">
+            <div className="rounded-2xl border border-dashed border-border/70 p-10 text-center">
               <p className="text-sm text-muted-foreground">
                 No provider keys yet. Add one above to start routing.
               </p>
@@ -294,7 +294,7 @@ export default function KeysPage() {
                       {group.keys.length} key{group.keys.length === 1 ? '' : 's'}
                     </span>
                   </div>
-                  <div className="rounded-lg border divide-y bg-card overflow-hidden">
+                  <div className="rounded-2xl border border-border/60 divide-y bg-card overflow-hidden shadow-sm">
                     {group.keys.map(k => {
                       const h = healthKeyMap.get(k.id)
                       const status = h?.status ?? k.status

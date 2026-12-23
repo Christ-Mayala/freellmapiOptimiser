@@ -5,7 +5,7 @@ import { apiFetch } from '@/lib/api'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { AuthCard, AuthError } from '@/components/AuthCard'
 
 export default function ForgotPasswordPage() {
   const navigate = useNavigate()
@@ -43,103 +43,87 @@ export default function ForgotPasswordPage() {
 
   if (step === 'code') {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-background">
-        <Card className="w-full max-w-md mx-4">
-          <CardHeader>
-            <CardTitle>Entrez le code</CardTitle>
-            <CardDescription>
-              Un code de vérification a été envoyé à <span className="font-medium">{email}</span>.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <form onSubmit={handleCodeSubmit} className="space-y-4">
-              <div className="space-y-1.5">
-                <Label htmlFor="code">Code de vérification</Label>
-                <Input
-                  id="code"
-                  value={code}
-                  onChange={(e) => setCode(e.target.value)}
-                  placeholder="123456"
-                  required
-                />
-              </div>
+      <AuthCard
+        title="Entrez le code"
+        description={<>Un code de vérification a été envoyé à <span className="font-medium text-foreground">{email}</span>.</>}
+      >
+        <form onSubmit={handleCodeSubmit} className="space-y-4">
+          <div className="space-y-1.5">
+            <Label htmlFor="code">Code de vérification</Label>
+            <Input
+              id="code"
+              value={code}
+              onChange={(e) => setCode(e.target.value)}
+              placeholder="123456"
+              required
+              className="h-10 rounded-xl bg-background text-center tracking-[0.3em] font-mono text-base"
+            />
+          </div>
 
-              {verifyCodeMutation.isError && (
-                <p className="text-destructive text-sm">
-                  {(verifyCodeMutation.error as Error).message}
-                </p>
-              )}
+          {verifyCodeMutation.isError && (
+            <AuthError>{(verifyCodeMutation.error as Error).message}</AuthError>
+          )}
 
-              <Button
-                type="submit"
-                className="w-full"
-                disabled={verifyCodeMutation.isPending}
-              >
-                {verifyCodeMutation.isPending ? 'Vérification en cours…' : 'Vérifier le code'}
-              </Button>
-            </form>
+          <Button
+            type="submit"
+            className="w-full h-10 rounded-xl"
+            disabled={verifyCodeMutation.isPending}
+          >
+            {verifyCodeMutation.isPending ? 'Vérification en cours…' : 'Vérifier le code'}
+          </Button>
+        </form>
 
-            <div className="text-center text-sm">
-              <button
-                type="button"
-                onClick={() => setStep('email')}
-                className="text-primary underline"
-              >
-                Modifier l'email
-              </button>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
+        <div className="mt-5 pt-4 border-t border-border/60 text-center text-sm">
+          <button
+            type="button"
+            onClick={() => setStep('email')}
+            className="text-primary hover:underline"
+          >
+            Modifier l'email
+          </button>
+        </div>
+      </AuthCard>
     )
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-background">
-      <Card className="w-full max-w-md mx-4">
-        <CardHeader>
-          <CardTitle>Mot de passe oublié</CardTitle>
-          <CardDescription>
-            Entrez votre adresse email pour recevoir un code de vérification.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <form onSubmit={handleRequestSubmit} className="space-y-4">
-            <div className="space-y-1.5">
-              <Label htmlFor="email">Email</Label>
-              <Input
-                id="email"
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="votre@email.com"
-                required
-              />
-            </div>
+    <AuthCard
+      title="Mot de passe oublié"
+      description="Entrez votre adresse email pour recevoir un code de vérification."
+    >
+      <form onSubmit={handleRequestSubmit} className="space-y-4">
+        <div className="space-y-1.5">
+          <Label htmlFor="email">Email</Label>
+          <Input
+            id="email"
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="votre@email.com"
+            required
+            className="h-10 rounded-xl bg-background"
+          />
+        </div>
 
-            {requestResetMutation.isError && (
-              <p className="text-destructive text-sm">
-                {(requestResetMutation.error as Error).message}
-              </p>
-            )}
+        {requestResetMutation.isError && (
+          <AuthError>{(requestResetMutation.error as Error).message}</AuthError>
+        )}
 
-            <Button
-              type="submit"
-              className="w-full"
-              disabled={requestResetMutation.isPending}
-            >
-              {requestResetMutation.isPending ? 'Envoi en cours…' : 'Envoyer le code'}
-            </Button>
-          </form>
+        <Button
+          type="submit"
+          className="w-full h-10 rounded-xl"
+          disabled={requestResetMutation.isPending}
+        >
+          {requestResetMutation.isPending ? 'Envoi en cours…' : 'Envoyer le code'}
+        </Button>
+      </form>
 
-          <div className="text-center text-sm">
-            <span className="text-muted-foreground">Vous vous souvenez de votre mot de passe ? </span>
-            <Link to="/login" className="text-primary underline">
-              Se connecter
-            </Link>
-          </div>
-        </CardContent>
-      </Card>
-    </div>
+      <div className="mt-6 pt-5 border-t border-border/60 text-center text-sm text-muted-foreground">
+        Vous vous souvenez de votre mot de passe ?{' '}
+        <Link to="/login" className="text-primary font-medium hover:underline">
+          Se connecter
+        </Link>
+      </div>
+    </AuthCard>
   )
 }

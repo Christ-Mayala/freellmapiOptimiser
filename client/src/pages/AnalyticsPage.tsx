@@ -16,12 +16,12 @@ function formatTokens(n?: number): string {
   if (!n) return '0'
   if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1)}M`
   if (n >= 1_000) return `${(n / 1_000).toFixed(1)}K`
-  return String(n)
+  return String(Math.round(n * 10) / 10)
 }
 
 function Stat({ label, value, className }: { label: string; value: string | number; className?: string }) {
   return (
-    <div className="rounded-lg border bg-card px-4 py-3">
+    <div className="rounded-2xl border border-border/60 bg-card px-4 py-3 shadow-sm">
       <p className="text-[11px] text-muted-foreground uppercase tracking-wider">{label}</p>
       <p className={`text-xl font-semibold tabular-nums mt-1 ${className ?? ''}`}>{value}</p>
     </div>
@@ -30,7 +30,7 @@ function Stat({ label, value, className }: { label: string; value: string | numb
 
 function Panel({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className="rounded-lg border bg-card">
+    <div className="rounded-2xl border border-border/60 bg-card shadow-sm overflow-hidden">
       <div className="px-4 py-3 border-b">
         <h3 className="text-sm font-medium">{title}</h3>
       </div>

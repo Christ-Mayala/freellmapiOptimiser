@@ -95,7 +95,7 @@ const ChatForm = ({
             </div>
           )}
 
-          <div className="relative flex items-end bg-card/60 backdrop-blur-xl rounded-[24px] border border-border/50 shadow-lg p-2 transition-all focus-within:ring-2 focus-within:ring-primary/15 focus-within:border-primary/30 focus-within:bg-card">
+          <div className="relative flex items-end gap-1 bg-card/70 backdrop-blur-xl rounded-[26px] border border-border/60 shadow-lg shadow-black/5 p-2 transition-all duration-200 focus-within:ring-2 focus-within:ring-primary/20 focus-within:border-primary/40 focus-within:bg-card">
             <input
               type="file"
               className="hidden"
@@ -107,7 +107,7 @@ const ChatForm = ({
               <Button
                 variant="ghost"
                 size="icon"
-                className="text-muted-foreground hover:text-foreground hover:bg-accent rounded-[16px] w-8 h-8 flex-shrink-0"
+                className="text-muted-foreground hover:text-foreground hover:bg-accent rounded-full w-9 h-9 flex-shrink-0"
                 onClick={() => document.getElementById('file-upload')?.click()}
                 title="Joindre un fichier"
               >
@@ -117,7 +117,7 @@ const ChatForm = ({
                 <Button
                   variant="ghost"
                   size="sm"
-                  className={`text-muted-foreground hover:text-foreground hover:bg-accent rounded-[16px] h-8 flex items-center gap-1.5 px-2.5 ${selectedMode || selectedPrompt ? 'bg-primary/10 text-primary hover:bg-primary/20' : ''}`}
+                  className={`text-muted-foreground hover:text-foreground hover:bg-accent rounded-full h-9 flex items-center gap-1.5 px-3 ${selectedMode || selectedPrompt ? 'bg-primary/10 text-primary hover:bg-primary/20' : ''}`}
                   onClick={() => {
                     const menu = document.getElementById('prompt-menu');
                     if (menu) menu.classList.toggle('hidden');
@@ -178,9 +178,9 @@ const ChatForm = ({
               }}
               onKeyDown={handleKeyDown}
               onPaste={handlePaste}
-              placeholder="Envoyer un message..."
+              placeholder="Entrée pour envoyer, Maj+Entrée pour un retour à la ligne"
               rows={1}
-              className="flex-1 resize-none bg-transparent border-0 px-2 py-1.5 text-[13px] focus:outline-none focus:ring-0 leading-relaxed placeholder:text-muted-foreground/50"
+              className="flex-1 resize-none bg-transparent border-0 px-2 py-2.5 text-[15px] focus:outline-none focus:ring-0 leading-relaxed placeholder:text-muted-foreground/55"
               style={{ height: MIN_TEXTAREA_HEIGHT + 'px', overflowY: 'hidden', minHeight: MIN_TEXTAREA_HEIGHT + 'px', maxHeight: MAX_TEXTAREA_HEIGHT + 'px' }}
             />
 
@@ -188,7 +188,7 @@ const ChatForm = ({
               <Button
                 onClick={handleStop}
                 size="icon"
-                className="rounded-[16px] w-8 h-8 flex-shrink-0 shadow-md bg-destructive hover:bg-destructive/90 text-destructive-foreground transition-all duration-200 self-center"
+                className="rounded-full w-9 h-9 flex-shrink-0 shadow-md bg-destructive hover:bg-destructive/90 text-destructive-foreground transition-all duration-200 self-center"
                 title="Arrêter la génération"
               >
                 <Square className="size-3.5 fill-current" />
@@ -198,7 +198,7 @@ const ChatForm = ({
                 onClick={handleSend}
                 disabled={loading || (!input.trim() && uploadedFiles.length === 0)}
                 size="icon"
-                className="rounded-[16px] w-8 h-8 flex-shrink-0 shadow-md bg-primary hover:bg-primary/90 text-primary-foreground transition-all duration-200 self-center"
+                className="rounded-full w-9 h-9 flex-shrink-0 shadow-md bg-primary hover:bg-primary/90 text-primary-foreground transition-all duration-200 hover:scale-105 active:scale-95 disabled:opacity-40 disabled:shadow-none disabled:hover:scale-100 self-center"
               >
                 <Send className="size-4 ml-0.5" />
               </Button>

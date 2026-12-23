@@ -4,8 +4,8 @@ import { useAuth } from '@/contexts/AuthContext'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { Sparkles } from 'lucide-react'
+import { AuthCard, AuthError } from '@/components/AuthCard'
+import { Eye, EyeOff } from 'lucide-react'
 
 export default function RegisterPage() {
   const { register } = useAuth()
@@ -14,6 +14,8 @@ export default function RegisterPage() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
+  const [showConfirm, setShowConfirm] = useState(false)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
 
@@ -43,76 +45,89 @@ export default function RegisterPage() {
   }
 
   return (
-    <div className="min-h-screen w-full flex items-center justify-center bg-background p-4">
-      <Card className="w-full max-w-md">
-        <CardHeader className="text-center space-y-1">
-          <div className="flex items-center justify-center mb-2">
-            <Sparkles className="size-8 text-primary" />
-          </div>
-          <CardTitle className="text-2xl">Créer un compte</CardTitle>
-          <CardDescription>Rejoignez FreeLLM dès aujourd'hui</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="name">Nom</Label>
-              <Input
-                id="name"
-                type="text"
-                placeholder="Votre nom"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                required
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="email">Email</Label>
-              <Input
-                id="email"
-                type="email"
-                placeholder="vous@exemple.com"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="password">Mot de passe</Label>
+    <AuthCard title="Créer un compte" description="Rejoignez FreeLLM dès aujourd'hui">
+      <form onSubmit={handleSubmit} className="space-y-4">
+        <div className="space-y-1.5">
+          <Label htmlFor="name">Nom</Label>
+          <Input
+            id="name"
+            type="text"
+            placeholder="Votre nom"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            required
+            className="h-10 rounded-xl bg-background"
+          />
+        </div>
+        <div className="space-y-1.5">
+          <Label htmlFor="email">Email</Label>
+          <Input
+            id="email"
+            type="email"
+            placeholder="vous@exemple.com"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+            className="h-10 rounded-xl bg-background"
+          />
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="space-y-1.5">
+            <Label htmlFor="password">Mot de passe</Label>
+            <div className="relative">
               <Input
                 id="password"
-                type="password"
+                type={showPassword ? 'text' : 'password'}
                 placeholder="••••••••"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
+                className="h-10 rounded-xl bg-background pr-10"
               />
+              <button
+                type="button"
+                onClick={() => setShowPassword((v) => !v)}
+                className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground p-1"
+                aria-label={showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
+              >
+                {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+              </button>
             </div>
-            <div className="space-y-2">
-              <Label htmlFor="confirmPassword">Confirmer le mot de passe</Label>
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="confirmPassword">Confirmer</Label>
+            <div className="relative">
               <Input
                 id="confirmPassword"
-                type="password"
+                type={showConfirm ? 'text' : 'password'}
                 placeholder="••••••••"
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 required
+                className="h-10 rounded-xl bg-background pr-10"
               />
+              <button
+                type="button"
+                onClick={() => setShowConfirm((v) => !v)}
+                className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground p-1"
+                aria-label={showConfirm ? 'Masquer la confirmation' : 'Afficher la confirmation'}
+              >
+                {showConfirm ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+              </button>
             </div>
-            {error && (
-              <p className="text-destructive text-sm">{error}</p>
-            )}
-            <Button type="submit" className="w-full" disabled={loading}>
-              {loading ? 'Création...' : 'Créer un compte'}
-            </Button>
-          </form>
-          <div className="mt-6 text-center text-sm text-muted-foreground">
-            Déjà un compte ?{' '}
-            <Link to="/login" className="text-primary hover:underline">
-              Se connecter
-            </Link>
           </div>
-        </CardContent>
-      </Card>
-    </div>
+        </div>
+        <AuthError>{error}</AuthError>
+        <Button type="submit" className="w-full h-10 rounded-xl" disabled={loading}>
+          {loading ? 'Création...' : 'Créer un compte'}
+        </Button>
+      </form>
+      <div className="mt-6 pt-5 border-t border-border/60 text-center text-sm text-muted-foreground">
+        Déjà un compte ?{' '}
+        <Link to="/login" className="text-primary font-medium hover:underline">
+          Se connecter
+        </Link>
+      </div>
+    </AuthCard>
   )
 }

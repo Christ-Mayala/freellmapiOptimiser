@@ -92,7 +92,7 @@ function formatTokens(n: number): string {
   if (n >= 1_000_000_000) return `${(n / 1_000_000_000).toFixed(1)}B`
   if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1)}M`
   if (n >= 1_000) return `${(n / 1_000).toFixed(1)}K`
-  return String(n)
+  return String(Math.round(n * 10) / 10)
 }
 
 interface TokenUsageData {
@@ -134,7 +134,7 @@ function TokenUsageBar({ data }: { data: TokenUsageData }) {
   const usedPct = totalBudget > 0 ? (totalUsed / totalBudget) * 100 : 0
 
   return (
-    <section className="rounded-lg border bg-card p-5">
+    <section className="rounded-2xl border border-border/60 bg-card p-5 shadow-sm">
       <div className="flex items-baseline justify-between mb-3">
         <h2 className="text-sm font-medium">Budget de jetons mensuel</h2>
         <span className="text-xs text-muted-foreground tabular-nums">
@@ -366,14 +366,14 @@ export default function FallbackPage() {
         {isLoading ? (
           <p key="loading" className="text-sm text-muted-foreground">Chargement…</p>
         ) : displayEntries.length === 0 ? (
-          <div key="empty" className="rounded-lg border border-dashed p-8 text-center">
+          <div key="empty" className="rounded-2xl border border-dashed border-border/70 p-10 text-center">
             <p className="text-sm text-muted-foreground">
               Aucun modèle disponible. Ajoutez des clés API sur la page <a href="/keys" className="underline text-foreground">Clés API</a> d'abord.
             </p>
           </div>
         ) : (
           <div key="fallback-list" className="space-y-6">
-            <div className="rounded-lg border divide-y overflow-hidden">
+            <div className="rounded-2xl border border-border/60 divide-y overflow-hidden shadow-sm">
               <DndContext
                 sensors={sensors}
                 collisionDetection={closestCenter}

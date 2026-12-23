@@ -2,7 +2,7 @@ import React, { useState, useRef } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import rehypeRaw from 'rehype-raw';
-import { Copy, Check, Pencil } from 'lucide-react';
+import { Copy, Check, Pencil, User, Sparkles, Timer } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import ErrorBoundary from '@/components/ErrorBoundary';
 import MarkdownRenderer from './MarkdownRenderer';
@@ -10,20 +10,22 @@ import type { ChatMessage, ChatMessageContentPartText, ChatMessageContentPartIma
 
 type MessageContentPart = ChatMessageContentPartText | ChatMessageContentPartImage;
 
+const getCopyText = (msg: ChatMessage): string => {
+  if (typeof msg.content === 'string') return msg.content;
+  if (Array.isArray(msg.content)) {
+    return msg.content
+      .filter((p): p is ChatMessageContentPartText => p.type === 'text')
+      .map(p => p.text)
+      .join('\n');
+  }
+  return '';
+};
+
 interface MessageContentProps {
   msg: ChatMessage;
 }
 
 const MessageContent = React.memo(({ msg }: MessageContentProps) => {
-  const [copied, setCopied] = useState(false);
-
-  const rawContent = typeof msg.content === 'string' ? msg.content : '';
-  const handleCopy = () => {
-    navigator.clipboard.writeText(rawContent);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  };
-
   const renderPart = (part: MessageContentPart, idx: number) => {
     if (part.type === 'text') {
       return (
@@ -43,15 +45,6 @@ const MessageContent = React.memo(({ msg }: MessageContentProps) => {
     return (
       <div className="space-y-2">
         {msg.content.map((part, idx) => renderPart(part, idx))}
-        <div className="flex items-center gap-2 pt-2">
-          <button
-            onClick={handleCopy}
-            className="flex items-center gap-1 text-[11px] text-muted-foreground hover:text-foreground transition-colors px-2 py-1 rounded-lg hover:bg-accent/60"
-          >
-            {copied ? <Check className="size-3.5 text-emerald-500" /> : <Copy className="size-3.5" />}
-            <span>{copied ? 'Copié' : 'Copier'}</span>
-          </button>
-        </div>
       </div>
     );
   }
@@ -100,25 +93,62 @@ const MessageContent = React.memo(({ msg }: MessageContentProps) => {
                 </div>
               );
             } catch (e) {
-            console.error('Erreur affichage fichier:', e);
-            return null;
-          }
-        })}
-      </div>
-    )}
-    <MarkdownRenderer content={rawContent} />
-    <div className="flex items-center gap-2 pt-2">
+              console.error('Erreur affichage fichier:', e);
+              return null;
+            }
+          })}
+        </div>
+      )}
+      <MarkdownRenderer content={getCopyText(msg)} />
+    </div>
+  );
+});
+
+const MessageFooter = React.memo(({ msg }: { msg: ChatMessage }) => {
+  const [copied, setCopied] = useState(false);
+  const text = getCopyText(msg);
+
+  const handleCopy = () => {
+    navigator.clipboard.writeText(text).catch(() => {});
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
+
+  return (
+    <div className="flex items-center flex-wrap gap-2 mt-2.5">
       <button
         onClick={handleCopy}
-        className="flex items-center gap-1 text-[11px] text-muted-foreground hover:text-foreground transition-colors px-2 py-1 rounded-lg hover:bg-accent/60"
+        title="Copier"
+        className="flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground/70 hover:text-foreground transition-colors px-2 py-1 rounded-lg hover:bg-accent/70"
       >
         {copied ? <Check className="size-3.5 text-emerald-500" /> : <Copy className="size-3.5" />}
         <span>{copied ? 'Copié' : 'Copier'}</span>
       </button>
+      {msg.meta && (
+        <div className="flex items-center flex-wrap gap-1.5 text-[10px] font-medium text-muted-foreground/80">
+          {msg.meta.platform && (
+            <span className="px-1.5 py-0.5 rounded-md bg-muted/70 uppercase font-semibold tracking-wider text-[9.5px]">
+              {msg.meta.platform}
+            </span>
+          )}
+          {msg.meta.model && <span className="truncate max-w-[220px]">{msg.meta.model}</span>}
+          {msg.meta.latency != null && (
+            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-muted/70 font-semibold tabular-nums text-foreground/70">
+              <Timer className="size-3" />
+              {msg.meta.latency} ms
+            </span>
+          )}
+          {msg.meta.fallbackAttempts != null && msg.meta.fallbackAttempts > 0 && (
+            <span className="px-1.5 py-0.5 rounded-md bg-amber-500/15 text-amber-500 font-semibold">
+              {msg.meta.fallbackAttempts} secours
+            </span>
+          )}
+        </div>
+      )}
     </div>
-  </div>
   );
 });
+
 const UserMessageBubble = React.memo(({
   msg,
   onEdit,
@@ -143,13 +173,13 @@ const UserMessageBubble = React.memo(({
   if (fileInjectionIndex !== -1) {
     textContent = textContent.substring(0, fileInjectionIndex);
   }
-      
+
   // For display purposes, truncate long user-typed text
   const CHARACTER_LIMIT = 600;
   const isLongMessage = textContent.length > CHARACTER_LIMIT || textContent.split('\n').length > 15;
-  
-  const displayContent = (isLongMessage && !isExpanded) 
-    ? textContent.substring(0, CHARACTER_LIMIT) + (textContent.length > CHARACTER_LIMIT ? '...' : '') 
+
+  const displayContent = (isLongMessage && !isExpanded)
+    ? textContent.substring(0, CHARACTER_LIMIT) + (textContent.length > CHARACTER_LIMIT ? '...' : '')
     : textContent;
 
   const handleCopy = () => {
@@ -192,7 +222,7 @@ const UserMessageBubble = React.memo(({
             if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); submitEdit() }
             if (e.key === 'Escape') setEditing(false)
           }}
-          className="w-full max-w-[85%] sm:max-w-[75%] rounded-[1.25rem] px-5 py-3.5 text-[15px] leading-relaxed bg-primary text-primary-foreground font-medium resize-none border-0 focus:outline-none focus:ring-2 focus:ring-primary/30"
+          className="w-full rounded-[1.25rem] px-4 py-3 text-[15px] leading-relaxed bg-primary text-primary-foreground font-medium resize-none border-0 focus:outline-none focus:ring-2 focus:ring-primary/30"
           style={{ minHeight: '48px', overflow: 'hidden' }}
         />
         <div className="flex gap-2">
@@ -204,8 +234,8 @@ const UserMessageBubble = React.memo(({
   }
 
   return (
-    <div className="group relative flex flex-col items-end gap-1">
-      <div className="max-w-[85%] sm:max-w-[75%] w-full rounded-[1.25rem] rounded-tr-sm px-5 py-3.5 text-[15px] leading-relaxed bg-primary text-primary-foreground font-medium whitespace-pre-wrap">
+    <div className="group relative flex flex-col items-end gap-1 max-w-full">
+      <div className="max-w-full rounded-[1.25rem] rounded-tr-md px-4 py-3 text-[15px] leading-relaxed bg-primary text-primary-foreground font-medium whitespace-pre-wrap break-words">
         {msg.files && msg.files.length > 0 && (
           <div className="flex flex-col gap-3 mb-3">
             {msg.files.map((file) => {
@@ -238,7 +268,7 @@ const UserMessageBubble = React.memo(({
                     ) : (
                       <div className="w-12 h-12 bg-blue-100 dark:bg-blue-900/30 rounded-lg flex items-center justify-center">
                         <svg className="w-6 h-6 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 0 01-2 2z" />
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                         </svg>
                       </div>
                     )}
@@ -276,7 +306,7 @@ const UserMessageBubble = React.memo(({
                 {displayContent}
               </ReactMarkdown>
         {isLongMessage && (
-          <button 
+          <button
             onClick={() => setIsExpanded(!isExpanded)}
             className="block mt-2 text-xs font-semibold underline opacity-80 hover:opacity-100 transition-opacity"
           >
@@ -285,11 +315,11 @@ const UserMessageBubble = React.memo(({
         )}
       </div>
       {/* Action buttons shown on hover */}
-      <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity duration-150 pr-1">
+      <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity duration-150 pr-1">
         <button
           onClick={handleCopy}
           title="Copier"
-          className="flex items-center gap-1 text-[11px] text-muted-foreground hover:text-foreground transition-colors px-2 py-1 rounded-lg hover:bg-accent/60"
+          className="flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground hover:text-foreground transition-colors px-2 py-1 rounded-lg hover:bg-accent/70"
         >
           {copied ? <Check className="size-3.5 text-emerald-500" /> : <Copy className="size-3.5" />}
           <span>{copied ? 'Copié' : 'Copier'}</span>
@@ -297,7 +327,7 @@ const UserMessageBubble = React.memo(({
         <button
           onClick={startEdit}
           title="Modifier"
-          className="flex items-center gap-1 text-[11px] text-muted-foreground hover:text-foreground transition-colors px-2 py-1 rounded-lg hover:bg-accent/60"
+          className="flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground hover:text-foreground transition-colors px-2 py-1 rounded-lg hover:bg-accent/70"
         >
           <Pencil className="size-3.5" />
           <span>Modifier</span>
@@ -307,30 +337,6 @@ const UserMessageBubble = React.memo(({
   )
 });
 
-interface MessageMetaProps {
-  msg: ChatMessage;
-}
-
-const MessageMeta = React.memo(({ msg }: MessageMetaProps) => {
-  if (!msg.meta) return null;
-  return (
-    <div className="flex items-center gap-2 mt-3 pt-2.5 border-t border-border/30 flex-wrap text-[11px] text-muted-foreground/70 font-medium tabular-nums tracking-wide">
-      {msg.meta.platform && (
-        <span className="px-1.5 py-0.5 rounded bg-muted/60 uppercase font-bold text-[10px]">
-          {msg.meta.platform}
-        </span>
-      )}
-      {msg.meta.model && <span>· {msg.meta.model}</span>}
-      {msg.meta.latency != null && <span>· {msg.meta.latency} ms</span>}
-      {msg.meta.fallbackAttempts != null && msg.meta.fallbackAttempts > 0 && (
-        <span className="text-amber-500 font-bold">
-          · {msg.meta.fallbackAttempts} secours
-        </span>
-      )}
-    </div>
-  );
-});
-
 interface MessageListProps {
   messages: ChatMessage[];
   onEditMessage?: (index: number, newText: string) => void;
@@ -338,23 +344,33 @@ interface MessageListProps {
 
 const MessageList = React.memo(({ messages, onEditMessage }: MessageListProps) => {
   return (
-    <div className="max-w-3xl mx-auto w-full pt-6 px-4 md:px-6 flex flex-col gap-6 pb-8">
+    <div className="max-w-3xl mx-auto w-full pt-8 px-4 md:px-6 flex flex-col gap-8 pb-8">
       {messages.map((msg, i) => (
-        <div key={`${i}`} className={`flex w-full ${msg.role === 'user' ? 'justify-end' : 'justify-start'} animate-fade-in`}>
-          {msg.role === 'user' ? (
-            <UserMessageBubble
-              msg={msg}
-              onEdit={(newText) => onEditMessage?.(i, newText)}
-            />
-          ) : (
-            <div className="w-full text-[15px] leading-relaxed text-foreground">
+        msg.role === 'user' ? (
+          <div key={`${i}`} className="flex w-full justify-end items-start gap-3 animate-fade-in">
+            <div className="flex flex-col items-end min-w-0 max-w-[85%] sm:max-w-[75%]">
+              <UserMessageBubble
+                msg={msg}
+                onEdit={(newText) => onEditMessage?.(i, newText)}
+              />
+            </div>
+            <div className="shrink-0 size-8 rounded-full bg-primary/10 text-primary flex items-center justify-center mt-0.5" aria-hidden="true">
+              <User className="size-4" />
+            </div>
+          </div>
+        ) : (
+          <div key={`${i}`} className="group flex w-full justify-start items-start gap-3 animate-fade-in">
+            <div className="shrink-0 size-8 rounded-xl bg-primary/10 text-primary flex items-center justify-center mt-0.5" aria-hidden="true">
+              <Sparkles className="size-4" />
+            </div>
+            <div className="flex-1 min-w-0 pt-1 text-[15px] leading-relaxed text-foreground">
               <ErrorBoundary fallback={<div className="p-4 bg-destructive/10 text-destructive rounded">Erreur d'affichage du message.</div>}>
                 <MessageContent msg={msg} />
               </ErrorBoundary>
-              <MessageMeta msg={msg} />
+              <MessageFooter msg={msg} />
             </div>
-          )}
-        </div>
+          </div>
+        )
       ))}
     </div>
   );
