@@ -8,5 +8,8 @@
     "build": "cd client && npm run build",
     "preview": "cd client && npm run preview",
     "lint": "cd client && npm run lint"
+  },
+  "dependencies": {
+    "mermaid": "^13.0.0"
   }
 }
